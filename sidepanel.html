@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>豆瓣脱水</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font: 14px/1.5 "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #333;
+      background: #fafafa;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    #mainPanel {
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      min-height: 100vh;
+    }
+    #mainPanel.minimized { display: none; }
+    #minimizedBar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #f0f0f0;
+      border-bottom: 1px solid #ddd;
+      min-height: 44px;
+    }
+    #minimizedBar.visible { display: flex; }
+    #minimizedBar .min-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    #minimizedBar .min-book { font-size: 12px; font-weight: 600; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #minimizedBar .min-status { font-size: 11px; color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #minimizedBar .btn-expand { flex-shrink: 0; margin-left: 8px; padding: 4px 12px; font-size: 12px; cursor: pointer; background: #07c160; color: #fff; border: none; border-radius: 4px; }
+    #minimizedBar .btn-expand:hover { background: #06ad56; }
+    .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .header-row h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    .header-row .header-actions { display: flex; gap: 6px; align-items: center; }
+    .slogan { margin: 2px 0 0; font-size: 12px; color: #999; font-weight: normal; }
+    .btn { width: 100%; padding: 10px 16px; font-size: 14px; color: #fff; background: #07c160; border: none; border-radius: 6px; cursor: pointer; }
+    .btn:hover { background: #06ad56; }
+    .btn:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-outline { background: transparent; color: #555; border: 1px solid #999; }
+    .btn-outline:hover { background: #f5f5f5; border-color: #666; color: #333; }
+    .icon-btn { width: auto; padding: 4px 8px; font-size: 12px; background: transparent; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; color: #555; }
+    .icon-btn:hover { background: #f0f0f0; }
+    #settings { margin-top: 4px; }
+    #settings.hidden { display: none !important; }
+    .status { margin-top: 8px; font-size: 12px; color: #888; }
+    .error { color: #c00; }
+    .result-actions { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+    .result-actions .btn-outline { width: auto; min-width: 72px; padding: 4px 10px; font-size: 11px; }
+    .result-scroll { flex: 1; min-height: 120px; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; border: 1px solid #eee; border-radius: 6px; margin-top: 8px; padding: 14px 16px; }
+    #result { white-space: pre-wrap; word-break: break-word; font-size: 14px; line-height: 1.88; letter-spacing: 0.04em; }
+    .result-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 4px; }
+    .result-wrap.hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="minimizedBar" class="">
+    <div class="min-content">
+      <div id="minBook" class="min-book">当前书籍</div>
+      <div id="minStatus" class="min-status">—</div>
+    </div>
+    <button type="button" id="btnExpand" class="btn-expand">展开</button>
+  </div>
+  <div id="mainPanel">
+    <div class="header-row">
+      <div>
+        <h1>豆瓣脱水 -- 自然科学版</h1>
+        <p class="slogan">短评中的干货</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnMinimize" class="icon-btn" title="收起">收起</button>
+        <button type="button" id="toggleSettings" class="icon-btn" title="API Key 设置">设置</button>
+      </div>
+    </div>
+    <div id="settings" class="">
+      <p class="status">Gemini API Key 存于本地，仅本机使用</p>
+      <label style="display:block; margin-top:6px; font-size:12px;">
+        <input type="password" id="apiKey" placeholder="Gemini API Key（必填）" style="width:100%; padding:6px; margin-top:2px;" />
+      </label>
+      <button id="saveKey" class="btn" style="margin-top:6px; background:#333;">保存 Key</button>
+    </div>
+    <button id="start" class="btn" style="margin-top:8px;">开始脱水</button>
+    <p id="status" class="status"></p>
+    <div id="resultWrap" class="result-wrap hidden">
+      <div class="result-actions">
+        <button type="button" id="copyFull" class="btn btn-outline">复制全文</button>
+        <button type="button" id="openFull" class="btn btn-outline">新标签页打开</button>
+      </div>
+      <div class="result-scroll">
+        <div id="result"></div>
+      </div>
+    </div>
+  </div>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
